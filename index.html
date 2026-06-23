@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>九种中医体质测评 · 望闻问切</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #fbf5ed;
+      font-family: "Noto Serif SC", "华文楷体", "楷体", "STKaiti", "KaiTi", "仿宋", "FangSong", serif;
+      color: #3b2b24; line-height: 1.6;
+      min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+      padding: 0.8rem;
+    }
+    .app-container {
+      max-width: 700px; width: 100%; background: rgba(255, 250, 245, 0.96);
+      box-shadow: 0 15px 30px rgba(120, 40, 40, 0.1); border-radius: 2rem;
+      padding: 1.8rem 1.2rem; border: 1px solid #e7d5c0;
+      margin: 0.5rem 0;
+    }
+    .cloud-pattern { display: flex; justify-content: center; gap: 0.6rem; font-size: 1.4rem; opacity: 0.7; margin: 0.5rem 0; letter-spacing: 0.3rem; }
+    .divider { height: 2px; background: linear-gradient(90deg, transparent, #c43d3d, #d9a87c, #c43d3d, transparent); margin: 1.5rem 0; border: none; }
+    h1, h2, h3 { font-weight: 500; letter-spacing: 1.5px; }
+    .main-title { text-align: center; font-size: 2rem; color: #aa2e2e; margin-bottom: 0.3rem; font-weight: 700; text-shadow: 0 1px 2px rgba(170,46,46,0.15); }
+    .sub-title { text-align: center; color: #8b5e4b; margin-bottom: 0.5rem; font-size: 1rem; letter-spacing: 3px; font-weight: 600; }
+    .chinese-seal { display: flex; justify-content: center; align-items: center; gap: 0.5rem; color: #c43d3d; font-size: 1.6rem; margin: 0.8rem 0; }
+    .btn {
+      display: inline-block; background: #b54a4a; border: none; color: #fef8f2; padding: 0.8rem 2rem;
+      border-radius: 3rem; font-size: 1rem; letter-spacing: 2px; cursor: pointer; font-family: inherit;
+      transition: all 0.2s; box-shadow: 0 5px 15px rgba(180,40,40,0.25); border: 1px solid #a33636;
+    }
+    .btn:hover { background: #9e3636; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: #b54a4a; border: 1px solid #b54a4a; box-shadow: none; }
+    .btn-outline:hover { background: rgba(180,40,40,0.06); }
+    .step-indicator { display: flex; justify-content: center; gap: 1rem; margin: 1.2rem 0 0.8rem; font-size: 0.85rem; color: #b9a08b; flex-wrap: wrap; }
+    .step-indicator .active { color: #c43d3d; font-weight: bold; border-bottom: 2px solid #c43d3d; padding-bottom: 4px; }
+    .question-card { background: #fffbf5; border: 1px solid #eedbc8; border-radius: 1.2rem; padding: 1.2rem 1rem; margin-bottom: 1.2rem; }
+    .question-text { font-size: 1rem; margin-bottom: 1rem; color: #4a372e; font-weight: 500; }
+    .options-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .option-item { flex: 1 1 auto; min-width: 80px; }
+    .option-item input[type="radio"] { display: none; }
+    .option-item label {
+      display: block; text-align: center; padding: 0.6rem 0.3rem; border-radius: 2rem;
+      background: #fdf5e9; border: 1px solid #decbb2; color: #5c4336; cursor: pointer;
+      font-size: 0.85rem; transition: all 0.2s; letter-spacing: 0.5px;
+    }
+    .option-item input[type="radio"]:checked + label {
+      background: #c43d3d; color: #fff9f2; border-color: #a52a2a; font-weight: 600;
+      box-shadow: 0 3px 8px rgba(180,40,40,0.25);
+    }
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 0.8rem; flex-wrap: wrap; }
+    .tutorial-box {
+      background: #fef8f0; border-left: 4px solid #c43d3d; padding: 1rem;
+      margin-bottom: 1.5rem; border-radius: 0.8rem; font-size: 0.9rem; color: #6b4f3e;
+    }
+    .result-box { background: #fffaf3; border-radius: 1.8rem; padding: 1.8rem 1.2rem; border: 1px solid #e7d0b5; text-align: center; margin-top: 1rem; }
+    .badge { display: inline-block; background: #c43d3d; color: #fff; border-radius: 2rem; padding: 0.3rem 1.4rem; font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 0.5rem; }
+    .advice-section {
+      text-align: left; background: #fef8f0; padding: 1.2rem; border-radius: 1.5rem;
+      margin-top: 1.2rem; border-left: 4px solid #c43d3d; font-size: 0.9rem;
+    }
+    .history-item { background: #fffaf3; border-radius: 1rem; padding: 0.9rem; margin: 0.7rem 0; border: 1px solid #e7d0b5; font-size: 0.9rem; }
+    footer { text-align: center; margin-top: 1.5rem; color: #b9a08b; font-size: 0.8rem; }
+    .submit-note { font-size: 0.8rem; color: #8b6b4b; margin-top: 0.6rem; }
+    @media (max-width: 480px) {
+      .app-container { padding: 1.2rem 0.8rem; }
+      .main-title { font-size: 1.8rem; }
+      .option-item label { font-size: 0.8rem; padding: 0.5rem 0.2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app"></div>
+
+<script>
+  (function() {
+    // ---------- 配置 ----------
+    // 如需后续使用在线收集，可在此填写 Google Apps Script 或 Formspree 地址
+    const FORMSPREE_ENDPOINT = '';
+
+    // ---------- 题目数据 ----------
+    const questions = [
+      // 望诊 18题
+      { id: 'W1', text: '您口唇的颜色比一般人红吗？', category: '望', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'W2', text: '您面部两颧潮红或偏红吗？', category: '望', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'W3', text: '您面色晦暗或容易出现褐斑吗？', category: '望', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'W4', text: '您两颧部有细微红丝（毛细血管扩张）吗？', category: '望', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'W5', text: '您口唇颜色偏暗吗？', category: '望', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'W6', text: '您容易有黑眼圈吗？', category: '望', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'W7', text: '您的皮肤在不知不觉中会出现青紫瘀斑吗？', category: '望', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'W8', text: '您腹部肥满松软吗？', category: '望', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'W9', text: '您有额部油脂分泌多的现象吗？', category: '望', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'W10', text: '您上眼睑比别人肿（轻微隆起）吗？', category: '望', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'W11', text: '您舌苔厚腻或有舌苔厚厚的感觉吗？', category: '望', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'W12', text: '您面部或鼻部有油腻感或者油亮发光吗？', category: '望', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'W13', text: '您容易生痤疮或者疮疖吗？', category: '望', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'W14', text: '您皮肤或口唇干吗？', category: '望', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'W15', text: '您感到眼睛干涩吗？', category: '望', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'W16', text: '您的皮肤容易起荨麻疹（风团）吗？', category: '望', mappings: [{dim:'特禀质', reverse:false}] },
+      { id: 'W17', text: '您的皮肤因过敏出现过紫癜（瘀点瘀斑）吗？', category: '望', mappings: [{dim:'特禀质', reverse:false}] },
+      { id: 'W18', text: '您的皮肤一抓就红，并出现抓痕吗？', category: '望', mappings: [{dim:'特禀质', reverse:false}] },
+      // 闻诊 7题
+      { id: 'S1', text: '您说话声音低弱无力吗？', category: '闻', mappings: [{dim:'平和质', reverse:true}, {dim:'气虚质', reverse:false}] },
+      { id: 'S2', text: '您容易气短（呼吸短促，接不上气）吗？', category: '闻', mappings: [{dim:'气虚质', reverse:false}] },
+      { id: 'S3', text: '您感到口苦或嘴里有异味吗？', category: '闻', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'S4', text: '您嘴里有黏黏的感觉吗？', category: '闻', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'S5', text: '您平时痰多，总感觉咽喉有痰堵着吗？', category: '闻', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'S6', text: '您无缘无故叹气吗？', category: '闻', mappings: [{dim:'气郁质', reverse:false}] },
+      { id: 'S7', text: '您容易疲乏吗？', category: '闻', mappings: [{dim:'平和质', reverse:true}, {dim:'气虚质', reverse:false}] },
+      // 问诊 24题 (Q1~Q28，但去掉了切诊重复的)
+      { id: 'Q1', text: '您精力充沛吗？', category: '问', mappings: [{dim:'平和质', reverse:false}] },
+      { id: 'Q2', text: '您感到闷闷不乐、情绪低沉吗？', category: '问', mappings: [{dim:'平和质', reverse:true}, {dim:'气郁质', reverse:false}] },
+      { id: 'Q3', text: '您比一般人耐受不了寒冷吗？', category: '问', mappings: [{dim:'平和质', reverse:true}, {dim:'阳虚质', reverse:false}] },
+      { id: 'Q4', text: '您能适应外界自然和社会环境的变化吗？', category: '问', mappings: [{dim:'平和质', reverse:false}] },
+      { id: 'Q5', text: '您容易失眠吗？', category: '问', mappings: [{dim:'平和质', reverse:true}, {dim:'气虚质', reverse:false}] },
+      { id: 'Q6', text: '您容易忘事（健忘）吗？', category: '问', mappings: [{dim:'平和质', reverse:true}, {dim:'血瘀质', reverse:false}] },
+      { id: 'Q7', text: '您容易头晕或站起时晕眩吗？', category: '问', mappings: [{dim:'气虚质', reverse:false}] },
+      { id: 'Q8', text: '您喜欢安静、懒得说话吗？', category: '问', mappings: [{dim:'气虚质', reverse:false}] },
+      { id: 'Q9', text: '您活动量稍大就容易出虚汗吗？', category: '问', mappings: [{dim:'气虚质', reverse:false}] },
+      { id: 'Q10', text: '您比一般人怕冷，衣服穿得比一般人多吗？', category: '问', mappings: [{dim:'阳虚质', reverse:false}] },
+      { id: 'Q11', text: '您吃（喝）凉的东西会感到不舒服吗？', category: '问', mappings: [{dim:'阳虚质', reverse:false}] },
+      { id: 'Q12', text: '您受凉或吃凉的东西后容易拉肚子吗？', category: '问', mappings: [{dim:'阳虚质', reverse:false}] },
+      { id: 'Q13', text: '您感觉身体、脸上发热吗？', category: '问', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'Q14', text: '您容易便秘或大便干燥吗？', category: '问', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'Q15', text: '您感到口干咽燥、总想喝水吗？', category: '问', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'Q16', text: '您感到胸闷或腹部胀满吗？', category: '问', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'Q17', text: '您感觉身体沉重不轻松或不爽快吗？', category: '问', mappings: [{dim:'痰湿质', reverse:false}] },
+      { id: 'Q18', text: '您大便黏滞不爽、有解不尽的感觉吗？', category: '问', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'Q19', text: '您小便时尿道有发热感、尿色浓（深）吗？', category: '问', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'Q20', text: '您带下色黄（白带颜色发黄）吗？（女性回答）', category: '问', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'Q21', text: '您的阴囊部位潮湿吗？（男性回答）', category: '问', mappings: [{dim:'湿热质', reverse:false}] },
+      { id: 'Q22', text: '您容易精神紧张、焦虑不安吗？', category: '问', mappings: [{dim:'气郁质', reverse:false}] },
+      { id: 'Q23', text: '您多愁善感、感情脆弱吗？', category: '问', mappings: [{dim:'气郁质', reverse:false}] },
+      { id: 'Q24', text: '您容易感到害怕或受到惊吓吗？', category: '问', mappings: [{dim:'气郁质', reverse:false}] },
+      { id: 'Q25', text: '您没有感冒也会打喷嚏吗？', category: '问', mappings: [{dim:'特禀质', reverse:false}] },
+      { id: 'Q26', text: '您没有感冒也会鼻塞、流鼻涕吗？', category: '问', mappings: [{dim:'特禀质', reverse:false}] },
+      { id: 'Q27', text: '您有因季节变化、异味等原因而咳喘的现象吗？', category: '问', mappings: [{dim:'特禀质', reverse:false}] },
+      { id: 'Q28', text: '您容易过敏（药物、食物、花粉等）吗？', category: '问', mappings: [{dim:'特禀质', reverse:false}] },
+      // 切诊 6题
+      { id: 'T1', text: '您手脚发凉吗？', category: '切', mappings: [{dim:'阳虚质', reverse:false}] },
+      { id: 'T2', text: '您胃脘部、背部或腰膝部怕冷吗？', category: '切', mappings: [{dim:'阳虚质', reverse:false}] },
+      { id: 'T3', text: '您感到手脚心发热吗？', category: '切', mappings: [{dim:'阴虚质', reverse:false}] },
+      { id: 'T4', text: '您身体上有哪里疼痛吗？（固定部位的疼痛）', category: '切', mappings: [{dim:'血瘀质', reverse:false}] },
+      { id: 'T5', text: '您胁肋部或乳房胀痛吗？', category: '切', mappings: [{dim:'气郁质', reverse:false}] },
+      { id: 'T6', text: '您咽喉部有异物感，吐之不出、咽之不下吗？', category: '切', mappings: [{dim:'气郁质', reverse:false}] }
+    ];
+
+    const dimensionNames = ['平和质','气虚质','阳虚质','阴虚质','痰湿质','湿热质','血瘀质','气郁质','特禀质'];
+    const optionsText = ['没有 (根本不)', '很少 (有一点)', '有时 (有些)', '经常 (相当)', '总是 (非常)'];
+
+    // 测评步骤：先个人信息，然后望闻问切
+    const categories = ['望','闻','问','切'];
+    const categoryTitles = {
+      '望': '望诊 · 观其面色舌象',
+      '闻': '闻诊 · 听声嗅味',
+      '问': '问诊 · 详察身心',
+      '切': '切诊 · 触摸感知'
+    };
+    const questionsByCategory = {望:[],闻:[],问:[],切:[]};
+    questions.forEach(q => { if (questionsByCategory[q.category]) questionsByCategory[q.category].push(q); });
+
+    // 养护建议
+    const advices = {
+      '平和质': {
+        brief: '阴阳调和，健康平衡。',
+        detail: `【饮食】规律均衡，五谷为养，时令蔬果皆可。推荐小米、山药、莲子、红枣。忌过饥过饱。
+【运动】八段锦、太极拳、散步，每天30分钟，微汗为度。
+【起居】夜卧早起，子时（23点）前入睡，晨起梳头百下。
+【情志】保持平和心态，多听舒缓音乐，常与友人交流。
+【茶饮】玫瑰花茶、茉莉花茶。
+【穴位】常按足三里、涌泉穴。`
+      },
+      '气虚质': {
+        brief: '元气不足，易疲乏气短。',
+        detail: `【饮食】健脾益气：山药、小米、白扁豆、鸡肉、红枣。避免生冷。
+【运动】柔缓运动：太极拳、八段锦、慢走，忌大汗。
+【起居】注意保暖，午后小憩15-20分钟。
+【情志】少思虑，可静坐冥想。
+【茶饮】黄芪红枣茶、党参枸杞茶。
+【穴位】艾灸或按揉足三里、气海、关元。`
+      },
+      '阳虚质': {
+        brief: '阳气不足，畏寒怕冷。',
+        detail: `【饮食】温补阳气：羊肉、韭菜、核桃、生姜、肉桂。忌生冷瓜果。
+【运动】动则生阳：快走、慢跑、跳舞，宜上午进行。
+【起居】腰腹足部保暖，多晒后背。
+【情志】保持开朗，避免阴冷环境。
+【茶饮】姜枣茶、桂圆红枣茶。
+【穴位】艾灸关元、命门，常搓腰肾。`
+      },
+      '阴虚质': {
+        brief: '阴液亏少，口干咽燥。',
+        detail: `【饮食】滋阴润燥：银耳、百合、梨、鸭肉、蜂蜜。忌辛辣油炸。
+【运动】宜静不宜动：瑜伽、静坐、游泳，避免高温运动。
+【起居】保证子午觉，避免熬夜。
+【情志】心境恬淡，勿烦躁。
+【茶饮】枸杞菊花茶、桑葚茶。
+【穴位】按揉太溪、三阴交、涌泉。`
+      },
+      '痰湿质': {
+        brief: '痰湿凝聚，形体多胖。',
+        detail: `【饮食】清淡化湿：冬瓜、薏米、赤小豆、陈皮。忌甜腻肥甘。
+【运动】加强运动：跑步、球类、登山，出汗排湿。
+【起居】居处干燥通风，衣着透气。
+【情志】多社交，避免独处沉闷。
+【茶饮】陈皮茯苓茶、荷叶茶。
+【穴位】按揉丰隆、中脘、阴陵泉。`
+      },
+      '湿热质': {
+        brief: '湿热内蕴，面油口苦。',
+        detail: `【饮食】清热利湿：绿豆、苦瓜、薏苡仁、芹菜。少酒辣烧烤。
+【运动】大强度运动，令湿随汗去。
+【起居】保持二便通畅，勤换衣物。
+【情志】戒怒，心平气和。
+【茶饮】菊花决明子茶、金银花茶。
+【穴位】按揉曲池、合谷、阴陵泉。`
+      },
+      '血瘀质': {
+        brief: '血行不畅，肤色晦暗。',
+        detail: `【饮食】活血化瘀：山楂、黑豆、红糖、玫瑰花、茄子。忌寒凉。
+【运动】促进气血：舞蹈、快走、拉伸，避免久坐。
+【起居】注意保暖，温水泡脚。
+【情志】保持乐观，避免抑郁。
+【茶饮】玫瑰花茶、少量三七花茶。
+【穴位】按揉血海、三阴交、合谷。`
+      },
+      '气郁质': {
+        brief: '气机郁滞，情志抑郁。',
+        detail: `【饮食】理气解郁：柑橘、佛手、金桔、黄花菜。少咖啡。
+【运动】舒展运动：扩胸、瑜伽、舞蹈，多户外。
+【起居】规律作息，晨起深呼吸。
+【情志】多倾诉交流，听欢快音乐。
+【茶饮】玫瑰佛手茶、薄荷茶。
+【穴位】按揉太冲、膻中、期门。`
+      },
+      '特禀质': {
+        brief: '先天过敏，易感外邪。',
+        detail: `【饮食】避开过敏原，忌海鲜蚕豆等发物。增强卫气：黄芪、山药。
+【运动】适度锻炼，避免冷风直吹。
+【起居】环境清洁，勤换床品，防风寒。
+【情志】神静则气固，减少紧张。
+【茶饮】黄芪防风茶（遵医嘱）。
+【穴位】按揉迎香、足三里、肺俞。`
+      }
+    };
+
+    // ---------- 状态管理 ----------
+    let currentPage = 'home'; // home, info, quiz, result, history
+    let quizStep = 0;         // 在quiz阶段表示当前的四诊索引 0-3
+    let personalInfo = { gender: '', age: '' };
+    let answers = {};         // 题目答案 { questionId: index }
+
+    const appEl = document.getElementById('app');
+
+    function render() {
+      if (currentPage === 'home') renderHome();
+      else if (currentPage === 'info') renderInfo();
+      else if (currentPage === 'quiz') renderQuiz();
+      else if (currentPage === 'result') renderResult();
+      else if (currentPage === 'history') renderHistory();
+    }
+
+    // ---------- 首页 ----------
+    function renderHome() {
+      const html = `
+        <div style="text-align:center;">
+          <div class="cloud-pattern">☁️ 🌸 ☁️</div>
+          <div class="chinese-seal">🌿 杏林问诊 · 体质自知 🌿</div>
+          <h1 class="main-title">九种中医体质测评</h1>
+          <div class="sub-title">—— 望闻问切 · 四诊合参 ——</div>
+          <div class="divider"></div>
+          <p style="color:#6b4f3e; margin:1.2rem 0; font-weight: 500;">
+            依据中华中医药学会《中医体质分类与判定》标准<br>带您从望、闻、问、切感受传统医理。
+          </p>
+          <button class="btn" onclick="startInfo()" style="font-size:1.2rem; padding:0.9rem 3rem;">开始测评</button>
+          <div style="margin-top:2rem;">
+            <button class="btn btn-outline" onclick="viewHistory()">📋 查看历史记录</button>
+          </div>
+          <footer>共54题 · 约5分钟 · 含个人信息</footer>
+        </div>
+      `;
+      appEl.innerHTML = html;
+    }
+
+    // ---------- 个人信息页 ----------
+    window.startInfo = function() {
+      personalInfo = { gender: '', age: '' };
+      currentPage = 'info';
+      render();
+      window.scrollTo(0,0);
+    };
+
+    function renderInfo() {
+      const html = `
+        <div>
+          <div style="text-align:center; margin-bottom:1rem;">
+            <span class="badge">📝 基本信息</span>
+          </div>
+          <div class="divider"></div>
+          <div class="question-card">
+            <div class="question-text">1. 您的性别</div>
+            <div class="options-group">
+              <div class="option-item">
+                <input type="radio" name="gender" id="gender_female" value="女" ${personalInfo.gender==='女'?'checked':''} onchange="setGender('女')">
+                <label for="gender_female">女</label>
+              </div>
+              <div class="option-item">
+                <input type="radio" name="gender" id="gender_male" value="男" ${personalInfo.gender==='男'?'checked':''} onchange="setGender('男')">
+                <label for="gender_male">男</label>
+              </div>
+              <div class="option-item">
+                <input type="radio" name="gender" id="gender_unknown" value="不愿透露" ${personalInfo.gender==='不愿透露'?'checked':''} onchange="setGender('不愿透露')">
+                <label for="gender_unknown">不愿透露</label>
+              </div>
+            </div>
+          </div>
+          <div class="question-card">
+            <div class="question-text">2. 您的年龄（周岁）</div>
+            <div class="options-group">
+              <div class="option-item">
+                <input type="radio" name="age" id="age_18_25" value="18-25岁" ${personalInfo.age==='18-25岁'?'checked':''} onchange="setAge('18-25岁')">
+                <label for="age_18_25">18-25岁</label>
+              </div>
+              <div class="option-item">
+                <input type="radio" name="age" id="age_25_40" value="25-40岁" ${personalInfo.age==='25-40岁'?'checked':''} onchange="setAge('25-40岁')">
+                <label for="age_25_40">25-40岁</label>
+              </div>
+              <div class="option-item">
+                <input type="radio" name="age" id="age_41_55" value="41-55岁" ${personalInfo.age==='41-55岁'?'checked':''} onchange="setAge('41-55岁')">
+                <label for="age_41_55">41-55岁</label>
+              </div>
+              <div class="option-item">
+                <input type="radio" name="age" id="age_55_70" value="55-70岁" ${personalInfo.age==='55-70岁'?'checked':''} onchange="setAge('55-70岁')">
+                <label for="age_55_70">55-70岁</label>
+              </div>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button class="btn btn-outline" onclick="goHome()">← 返回首页</button>
+            <button class="btn" onclick="startQuiz()">开始四诊 →</button>
+          </div>
+        </div>
+      `;
+      appEl.innerHTML = html;
+    }
+
+    window.setGender = function(val) { personalInfo.gender = val; };
+    window.setAge = function(val) { personalInfo.age = val; };
+
+    window.startQuiz = function() {
+      if (!personalInfo.gender || !personalInfo.age) {
+        alert('请填写性别和年龄后再开始测评。');
+        return;
+      }
+      answers = {};
+      quizStep = 0;
+      currentPage = 'quiz';
+      render();
+      window.scrollTo(0,0);
+    };
+
+    // ---------- 测评页面（望闻问切） ----------
+    function renderQuiz() {
+      const cat = categories[quizStep];
+      const qs = questionsByCategory[cat];
+      let html = `
+        <div>
+          <div style="text-align:center; margin-bottom:1rem;">
+            <span class="badge">${categoryTitles[cat]}</span>
+          </div>
+          <div class="step-indicator">
+            ${categories.map((c,i) => `<span class="${i===quizStep?'active':''}">${categoryTitles[c].charAt(0)}诊</span>`).join(' · ')}
+          </div>
+          <div class="divider"></div>
+      `;
+      if (cat === '切') {
+        html += `
+          <div class="tutorial-box">
+            <p>👐 <strong>切诊小教程：</strong>现在请您静下心来，用双手触摸自己身体的相应部位。</p>
+            <p>• <strong>摸温度：</strong>双手对摸，感受手心脚心是否偏凉或发热。</p>
+            <p>• <strong>按触部位：</strong>轻按胃脘、腰背、胁肋，感觉有无怕冷或胀痛。</p>
+            <p>• <strong>觉察异样：</strong>体会咽喉是否有堵塞感，身体有无固定痛点。</p>
+          </div>
+        `;
+      }
+      qs.forEach((q, idx) => {
+        const selected = answers[q.id] !== undefined ? answers[q.id] : -1;
+        html += `<div class="question-card">
+          <div class="question-text">${idx+1}. ${q.text}</div>
+          <div class="options-group">`;
+        optionsText.forEach((opt, optIdx) => {
+          html += `
+            <div class="option-item">
+              <input type="radio" name="${q.id}" id="${q.id}_${optIdx}" value="${optIdx}" ${selected === optIdx ? 'checked' : ''} onchange="selectAnswer('${q.id}', ${optIdx})">
+              <label for="${q.id}_${optIdx}">${opt}</label>
+            </div>`;
+        });
+        html += `</div></div>`;
+      });
+      html += `<div class="nav-buttons">`;
+      if (quizStep > 0) {
+        html += `<button class="btn btn-outline" onclick="prevStep()">← 上一步</button>`;
+      } else {
+        html += `<button class="btn btn-outline" onclick="goInfo()">← 修改信息</button>`;
+      }
+      if (quizStep < categories.length-1) {
+        html += `<button class="btn" onclick="nextStep()">下一步 →</button>`;
+      } else {
+        html += `<button class="btn" onclick="submitQuiz()">🌿 提交测评</button>`;
+      }
+      html += `</div></div>`;
+      appEl.innerHTML = html;
+    }
+
+    window.selectAnswer = (qid, val) => { answers[qid] = val; };
+    window.nextStep = () => { if (quizStep < categories.length-1) { quizStep++; render(); window.scrollTo(0,0); } };
+    window.prevStep = () => { if (quizStep > 0) { quizStep--; render(); window.scrollTo(0,0); } };
+    window.goInfo = () => { currentPage = 'info'; render(); window.scrollTo(0,0); };
+
+    // ---------- 计算得分 ----------
+    function calculateScores() {
+      const scores = {};
+      dimensionNames.forEach(d => scores[d] = 0);
+      questions.forEach(q => {
+        const ans = answers[q.id];
+        if (ans === undefined) return;
+        q.mappings.forEach(m => {
+          scores[m.dim] += m.reverse ? (5 - ans) : (ans + 1);
+        });
+      });
+      return scores;
+    }
+
+    // 体质判定，加入相近得分复合型提示
+    function determineConstitution(scores) {
+      const pinghe = scores['平和质'];
+      const others = ['气虚质','阳虚质','阴虚质','痰湿质','湿热质','血瘀质','气郁质','特禀质'];
+      const otherScores = others.map(d => scores[d]);
+      const allLow = otherScores.every(s => s <= 15);
+      if (pinghe >= 28 && allLow) {
+        return { primary: '平和质', isPinghe: true, details: [] };
+      }
+      const res = [];
+      others.forEach(d => {
+        if (scores[d] >= 19) res.push({ name: d, level: '是', score: scores[d] });
+        else if (scores[d] >= 16) res.push({ name: d, level: '倾向是', score: scores[d] });
+      });
+      res.sort((a,b) => b.score - a.score);
+      if (res.length === 0) {
+        let max = others[0];
+        others.forEach(d => { if (scores[d] > scores[max]) max = d; });
+        return { primary: max, details: [{ name: max, level: '倾向', score: scores[max] }] };
+      }
+      // 检查是否有多个"是"且得分相近（差值≤3视为相近）
+      const confirmedList = res.filter(r => r.level === '是');
+      let primaryText = '';
+      if (confirmedList.length >= 2) {
+        const sorted = confirmedList.sort((a,b) => b.score - a.score);
+        // 相近判定：前两名差值≤3
+        if (sorted.length >= 2 && (sorted[0].score - sorted[1].score) <= 3) {
+          primaryText = `${sorted[0].name}、${sorted[1].name} (复合型，偏向${sorted[0].name})`;
+        } else {
+          primaryText = sorted[0].name;
+        }
+      } else if (confirmedList.length === 1) {
+        primaryText = confirmedList[0].name;
+      } else {
+        primaryText = res[0].name + '（倾向）';
+      }
+      return { primary: primaryText, details: res };
+    }
+
+    window.submitQuiz = function() {
+      const scores = calculateScores();
+      const result = determineConstitution(scores);
+      saveLocal(scores, result);
+      window.currentResult = { scores, result, answers: {...answers} };
+      currentPage = 'result';
+      render();
+      window.scrollTo(0,0);
+    };
+
+    // ---------- 结果页 ----------
+    function renderResult() {
+      const { scores, result } = window.currentResult;
+      const primaries = result.primary.split('、');
+      let adviceHtml = '';
+      primaries.forEach(p => {
+        const clean = p.replace('（倾向）','').replace(' (复合型','').replace('偏向','').trim();
+        const adv = advices[clean];
+        if (adv) {
+          adviceHtml += `<div style="margin-bottom:1.2rem;"><strong style="color:#aa2e2e;">${clean} · ${adv.brief}</strong><p style="margin-top:0.3rem; white-space:pre-line;">${adv.detail}</p></div>`;
+        }
+      });
+
+      let detailHtml = '<ul style="text-align:left; display:inline-block; margin:1rem auto;">';
+      dimensionNames.forEach(d => detailHtml += `<li><strong>${d}</strong>：${scores[d]} 分</li>`);
+      detailHtml += '</ul>';
+
+      const html = `
+        <div style="text-align:center;">
+          <div class="chinese-seal">🍂 体质辨析结果 🍂</div>
+          <div class="divider"></div>
+          <div class="result-box">
+            <h2 style="color:#aa2e2e; margin-bottom:0.5rem;">您的中医体质最有可能是：<br><span style="font-size:2rem;">${result.primary}</span></h2>
+            ${result.details.length ? `<p style="color:#7a5640;">详细倾向：${result.details.map(d=>d.name+'('+d.level+')').join('、')}</p>` : ''}
+            ${detailHtml}
+          </div>
+          <div class="advice-section">
+            <h3 style="color:#aa2e2e; margin-bottom:1rem;">🌱 日常养护指南（衣食住行）</h3>
+            ${adviceHtml}
+            <p style="margin-top:1rem; font-style:italic; color:#8b5e4b;">“上工治未病”，愿您身心调和，恬惔虚无。</p>
+          </div>
+          <div style="margin:1.5rem 0;">
+            <button class="btn" onclick="copyResultForSharing()" style="margin-right:0.8rem;">📋 一键复制结果</button>
+            <button class="btn btn-outline" onclick="restart()">重新测评</button>
+          </div>
+          <div class="submit-note">点击“复制结果”后，可将完整信息粘贴发送给调研者，感谢您的参与！</div>
+        </div>
+      `;
+      appEl.innerHTML = html;
+    }
+
+    // 一键复制（包含个人信息、体质得分、每题选项）
+    window.copyResultForSharing = function() {
+      const { scores, result, answers: ansData } = window.currentResult;
+      const questionOrder = [
+        'W1','W2','W3','W4','W5','W6','W7','W8','W9','W10',
+        'W11','W12','W13','W14','W15','W16','W17','W18',
+        'S1','S2','S3','S4','S5','S6','S7',
+        'Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10',
+        'Q11','Q12','Q13','Q14','Q15','Q16','Q17','Q18','Q19','Q20',
+        'Q21','Q22','Q23','Q24','Q25','Q26','Q27','Q28',
+        'T1','T2','T3','T4','T5','T6'
+      ];
+      const answerMap = {};
+      Object.entries(ansData).forEach(([qid, val]) => {
+        answerMap[qid] = optionsText[val];
+      });
+
+      let text = `【中医体质测评结果】\n`;
+      text += `性别：${personalInfo.gender}  年龄：${personalInfo.age}\n`;
+      text += `最终体质：${result.primary}\n`;
+      text += `--------------------\n`;
+      text += `平和质：${scores['平和质']} | 气虚质：${scores['气虚质']} | 阳虚质：${scores['阳虚质']}\n`;
+      text += `阴虚质：${scores['阴虚质']} | 痰湿质：${scores['痰湿质']} | 湿热质：${scores['湿热质']}\n`;
+      text += `血瘀质：${scores['血瘀质']} | 气郁质：${scores['气郁质']} | 特禀质：${scores['特禀质']}\n`;
+      text += `--------------------\n`;
+      text += `详细选项：\n`;
+      questionOrder.forEach(qid => {
+        text += `${qid}: ${answerMap[qid] || '未答'}\n`;
+      });
+      text += `--------------------\n`;
+      text += `感谢您参与本次中医体质调研！愿您顺应四时，身心安泰。`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ 结果已复制！\n请粘贴发送给调研者，谢谢您的参与。');
+      }).catch(() => {
+        alert('自动复制失败，请手动复制以下文本：\n\n' + text);
+      });
+    };
+
+    // ---------- 本地历史 ----------
+    function saveLocal(scores, result) {
+      const records = JSON.parse(localStorage.getItem('tcm_history') || '[]');
+      records.push({
+        date: new Date().toLocaleString(),
+        gender: personalInfo.gender,
+        age: personalInfo.age,
+        primary: result.primary,
+        scores,
+        answers: {...answers}
+      });
+      if (records.length > 50) records.shift();
+      localStorage.setItem('tcm_history', JSON.stringify(records));
+    }
+
+    window.viewHistory = () => { currentPage = 'history'; render(); };
+    function renderHistory() {
+      const records = JSON.parse(localStorage.getItem('tcm_history') || '[]');
+      let html = `<div style="text-align:center;"><h2 style="color:#aa2e2e;">📜 历史测评记录</h2><div class="divider"></div>`;
+      if (!records.length) html += `<p style="color:#7a5640;">暂无记录，快去测评吧。</p>`;
+      else records.reverse().forEach(r => {
+        html += `<div class="history-item">
+          <p><strong>${r.date}</strong> · 体质：<span style="color:#c43d3d;">${r.primary}</span></p>
+          <p style="font-size:0.8rem;">${r.gender || ''} ${r.age || ''} | ${dimensionNames.map(d=>d+': '+r.scores[d]).join(' | ')}</p>
+        </div>`;
+      });
+      html += `<button class="btn btn-outline" style="margin-top:1.5rem;" onclick="goHome()">← 返回首页</button></div>`;
+      appEl.innerHTML = html;
+    }
+
+    window.goHome = () => { currentPage = 'home'; render(); };
+    window.restart = () => { startInfo(); };
+
+    // 初始渲染
+    render();
+  })();
+</script>
+</body>
+</html>
